@@ -9,6 +9,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
     public GameObject weakPointPrefab;
     public RectTransform weakPointContainer;
     public SwordVisual swordVisual;
+    public EnemyFeedback enemyFeedback;
     public float attackCooldown = 0.5f;
     public float weakPointRadius = 60f;
 
@@ -16,9 +17,15 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
     private int currentHealth;
     private GameObject activeWeakPoint;
     private float nextAttackTime = 0f;
+    private bool isDying = false;
 
     private void Start()
     {
+        if (enemyFeedback == null)
+        {
+            enemyFeedback = GetComponent<EnemyFeedback>();
+        }
+
         if (weakPointContainer == null)
         {
             weakPointContainer = GetComponent<RectTransform>();
@@ -43,13 +50,13 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (Time.time < nextAttackTime) return;
+        if (isDying || Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + attackCooldown;
 
         if (swordVisual != null) swordVisual.PlaySwing();
         TakeDamage(GameData.Instance.SwordDamage);
 
-        if (activeWeakPoint != null && !activeWeakPoint.activeSelf)
+        if (!isDying && activeWeakPoint != null && !activeWeakPoint.activeSelf)
         {
             SpawnWeakPoint();
         }
@@ -57,23 +64,30 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     public void TakeDamage(int damage)
     {
+        if (isDying) return;
+
         currentHealth -= damage;
         if (currentHealth <= 0)
         {
+            currentHealth = 0;
             Die();
+        }
+        else
+        {
+            if (enemyFeedback != null) enemyFeedback.PlayHitEffect();
         }
     }
 
     public void TakeCritDamage()
     {
-        if (Time.time < nextAttackTime) return;
+        if (isDying || Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + attackCooldown;
 
         if (swordVisual != null) swordVisual.PlaySwing();
         int critDamage = Mathf.RoundToInt(GameData.Instance.SwordDamage * GameData.Instance.CritMultiplier);
         TakeDamage(critDamage);
 
-        if (currentHealth > 0)
+        if (!isDying && currentHealth > 0)
         {
             SpawnWeakPoint();
         }
@@ -86,9 +100,24 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     private void Die()
     {
+        isDying = true;
         if (activeWeakPoint != null) activeWeakPoint.SetActive(false);
+
+        if (enemyFeedback != null)
+        {
+            enemyFeedback.PlayDeathEffect(FinishDeath);
+        }
+        else
+        {
+            FinishDeath();
+        }
+    }
+
+    private void FinishDeath()
+    {
         OnEnemyDefeated?.Invoke();
         ResetEnemy();
+        isDying = false;
     }
 
     private void ResetEnemy()
