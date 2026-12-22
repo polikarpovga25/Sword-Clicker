@@ -13,4 +13,16 @@ public class UpgradeManager : MonoBehaviour
         }
         return false;
     }
+
+    public bool TryUpgradePassiveDamage()
+    {
+        if (GameData.Instance.Gold >= GameData.Instance.PassiveUpgradeCost)
+        {
+            GameData.Instance.Gold -= GameData.Instance.PassiveUpgradeCost;
+            GameData.Instance.PassiveDamage += 1;
+            GameData.Instance.PassiveUpgradeCost = Mathf.RoundToInt(GameData.Instance.PassiveUpgradeCost * 1.5f);
+            return true;
+        }
+        return false;
+    }
 }

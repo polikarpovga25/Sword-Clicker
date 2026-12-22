@@ -51,12 +51,14 @@ public class SharpeningManager : MonoBehaviour
     private void UpgradeDamageAspect()
     {
         GameData.Instance.SwordDamage += 3;
+        GameData.Instance.SharpenCount++;
         ClosePanel();
     }
 
     private void UpgradeCritAspect()
     {
-        GameData.Instance.CritMultiplier += 0.1f;
+        GameData.Instance.CritMultiplier += 0.5f;
+        GameData.Instance.SharpenCount++;
         ClosePanel();
     }
 
@@ -66,6 +68,7 @@ public class SharpeningManager : MonoBehaviour
         {
             enemy.ReduceCooldown(0.05f);
         }
+        GameData.Instance.SharpenCount++;
         ClosePanel();
     }
 }

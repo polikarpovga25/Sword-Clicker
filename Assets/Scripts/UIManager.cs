@@ -8,6 +8,8 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI levelText;
     public TextMeshProUGUI damageText;
     public TextMeshProUGUI upgradeCostText;
+    public TextMeshProUGUI passiveDamageText;
+    public TextMeshProUGUI passiveUpgradeCostText;
     public TextMeshProUGUI enemyHealthText;
     public TextMeshProUGUI experienceText;
     public Slider enemyHealthBar;
@@ -16,10 +18,12 @@ public class UIManager : MonoBehaviour
     public Enemy enemy;
     public UpgradeManager upgradeManager;
     public Button upgradeButton;
+    public Button passiveUpgradeButton;
 
     private void Start()
     {
         if (upgradeButton != null) upgradeButton.onClick.AddListener(OnUpgradeClicked);
+        if (passiveUpgradeButton != null) passiveUpgradeButton.onClick.AddListener(OnPassiveUpgradeClicked);
     }
 
     private void Update()
@@ -30,6 +34,16 @@ public class UIManager : MonoBehaviour
             if (levelText != null) levelText.text = "Уровень: " + GameData.Instance.PlayerLevel;
             damageText.text = "Урон: " + GameData.Instance.SwordDamage;
             upgradeCostText.text = "Цена улучшения: " + GameData.Instance.UpgradeCost;
+
+            if (passiveDamageText != null)
+            {
+                passiveDamageText.text = "Пассивный урон: " + GameData.Instance.PassiveDamage + " / сек.";
+            }
+
+            if (passiveUpgradeCostText != null)
+            {
+                passiveUpgradeCostText.text = "Цена улучшения: " + GameData.Instance.PassiveUpgradeCost;
+            }
 
             int currentExp = GameData.Instance.Experience;
             int requiredExp = GameData.Instance.PlayerLevel * 10;
@@ -67,5 +81,10 @@ public class UIManager : MonoBehaviour
     private void OnUpgradeClicked()
     {
         upgradeManager.TryUpgradeDamage();
+    }
+
+    private void OnPassiveUpgradeClicked()
+    {
+        upgradeManager.TryUpgradePassiveDamage();
     }
 }

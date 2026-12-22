@@ -10,6 +10,9 @@ public class GameData : MonoBehaviour
     public int SwordDamage { get; set; } = 1;
     public int UpgradeCost { get; set; } = 10;
     public float CritMultiplier { get; set; } = 2.0f;
+    public int PassiveDamage { get; set; } = 0;
+    public int PassiveUpgradeCost { get; set; } = 15;
+    public int SharpenCount { get; set; } = 0;
 
     private void Awake()
     {

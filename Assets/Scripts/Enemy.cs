@@ -10,8 +10,13 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
     public RectTransform weakPointContainer;
     public SwordVisual swordVisual;
     public EnemyFeedback enemyFeedback;
+    public DamagePopupManager damagePopupManager;
     public float attackCooldown = 0.5f;
     public float weakPointRadius = 60f;
+    public float baseSize = 400f;
+    public float sizePerLevel = 10f;
+    public float maxSize = 600f;
+    public float healthScalingMultiplier = 1.35f;
 
     public int maxHealth = 10;
     private int currentHealth;
@@ -54,7 +59,10 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
         nextAttackTime = Time.time + attackCooldown;
 
         if (swordVisual != null) swordVisual.PlaySwing();
-        TakeDamage(GameData.Instance.SwordDamage);
+
+        int dmg = GameData.Instance.SwordDamage;
+        if (damagePopupManager != null) damagePopupManager.ShowDamage(dmg, false);
+        TakeDamage(dmg);
 
         if (!isDying && activeWeakPoint != null && !activeWeakPoint.activeSelf)
         {
@@ -84,7 +92,9 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
         nextAttackTime = Time.time + attackCooldown;
 
         if (swordVisual != null) swordVisual.PlaySwing();
-        int critDamage = Mathf.RoundToInt(GameData.Instance.SwordDamage * GameData.Instance.CritMultiplier);
+
+        int critDamage = Mathf.CeilToInt(GameData.Instance.SwordDamage * GameData.Instance.CritMultiplier);
+        if (damagePopupManager != null) damagePopupManager.ShowDamage(critDamage, true);
         TakeDamage(critDamage);
 
         if (!isDying && currentHealth > 0)
@@ -122,15 +132,24 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     private void ResetEnemy()
     {
+        int level = 1;
         if (GameData.Instance != null)
         {
-            maxHealth = Mathf.RoundToInt(10 * Mathf.Pow(1.15f, GameData.Instance.PlayerLevel - 1));
+            level = GameData.Instance.PlayerLevel;
+            maxHealth = Mathf.RoundToInt((10 + (level - 1) * 5) * Mathf.Pow(healthScalingMultiplier, level - 1));
         }
         else
         {
             maxHealth = 10;
         }
         currentHealth = maxHealth;
+
+        RectTransform rectTransform = GetComponent<RectTransform>();
+        if (rectTransform != null)
+        {
+            float currentSize = Mathf.Min(maxSize, baseSize + (level - 1) * sizePerLevel);
+            rectTransform.sizeDelta = new Vector2(currentSize, currentSize);
+        }
     }
 
     private void SpawnWeakPoint()
