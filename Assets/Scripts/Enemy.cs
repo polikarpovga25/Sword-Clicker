@@ -8,6 +8,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     public GameObject weakPointPrefab;
     public RectTransform weakPointContainer;
+    public SwordVisual swordVisual;
 
     public int maxHealth = 10;
     private int currentHealth;
@@ -25,13 +26,21 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
         if (weakPointPrefab != null && weakPointContainer != null)
         {
             activeWeakPoint = Instantiate(weakPointPrefab, weakPointContainer);
-            activeWeakPoint.GetComponent<WeakPoint>().Initialize(this);
+
+            WeakPoint wp = activeWeakPoint.GetComponent<WeakPoint>();
+            if (wp == null)
+            {
+                wp = activeWeakPoint.AddComponent<WeakPoint>();
+            }
+
+            wp.Initialize(this);
             activeWeakPoint.SetActive(false);
         }
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (swordVisual != null) swordVisual.PlaySwing();
         TakeDamage(GameData.Instance.SwordDamage);
         SpawnWeakPoint();
     }
@@ -47,6 +56,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     public void TakeCritDamage()
     {
+        if (swordVisual != null) swordVisual.PlaySwing();
         int critDamage = Mathf.RoundToInt(GameData.Instance.SwordDamage * GameData.Instance.CritMultiplier);
         TakeDamage(critDamage);
     }
