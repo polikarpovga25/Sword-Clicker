@@ -9,10 +9,13 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
     public GameObject weakPointPrefab;
     public RectTransform weakPointContainer;
     public SwordVisual swordVisual;
+    public float attackCooldown = 0.5f;
+    public float weakPointRadius = 60f;
 
     public int maxHealth = 10;
     private int currentHealth;
     private GameObject activeWeakPoint;
+    private float nextAttackTime = 0f;
 
     private void Start()
     {
@@ -40,9 +43,16 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (Time.time < nextAttackTime) return;
+        nextAttackTime = Time.time + attackCooldown;
+
         if (swordVisual != null) swordVisual.PlaySwing();
         TakeDamage(GameData.Instance.SwordDamage);
-        SpawnWeakPoint();
+
+        if (activeWeakPoint != null && !activeWeakPoint.activeSelf)
+        {
+            SpawnWeakPoint();
+        }
     }
 
     public void TakeDamage(int damage)
@@ -56,9 +66,17 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
     public void TakeCritDamage()
     {
+        if (Time.time < nextAttackTime) return;
+        nextAttackTime = Time.time + attackCooldown;
+
         if (swordVisual != null) swordVisual.PlaySwing();
         int critDamage = Mathf.RoundToInt(GameData.Instance.SwordDamage * GameData.Instance.CritMultiplier);
         TakeDamage(critDamage);
+
+        if (currentHealth > 0)
+        {
+            SpawnWeakPoint();
+        }
     }
 
     private void Die()
@@ -85,14 +103,13 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
     {
         if (activeWeakPoint == null) return;
 
-        RectTransform rectTransform = GetComponent<RectTransform>();
-        float width = rectTransform.rect.width / 2f;
-        float height = rectTransform.rect.height / 2f;
+        Vector2 randomOffset = UnityEngine.Random.insideUnitCircle * weakPointRadius;
 
-        float randomX = UnityEngine.Random.Range(-width + 20f, width - 20f);
-        float randomY = UnityEngine.Random.Range(-height + 20f, height - 20f);
-
-        activeWeakPoint.GetComponent<RectTransform>().anchoredPosition = new Vector2(randomX, randomY);
+        RectTransform wpRect = activeWeakPoint.GetComponent<RectTransform>();
+        wpRect.anchorMin = new Vector2(0.5f, 0.5f);
+        wpRect.anchorMax = new Vector2(0.5f, 0.5f);
+        wpRect.pivot = new Vector2(0.5f, 0.5f);
+        wpRect.anchoredPosition = randomOffset;
         activeWeakPoint.SetActive(true);
     }
 

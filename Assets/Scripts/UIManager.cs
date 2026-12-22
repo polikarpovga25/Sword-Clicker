@@ -9,6 +9,7 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI damageText;
     public TextMeshProUGUI upgradeCostText;
     public TextMeshProUGUI enemyHealthText;
+    public Slider enemyHealthBar;
     
     public Enemy enemy;
     public UpgradeManager upgradeManager;
@@ -31,7 +32,19 @@ public class UIManager : MonoBehaviour
 
         if (enemy != null)
         {
-            enemyHealthText.text = "HP: " + enemy.GetCurrentHealth() + " / " + enemy.GetMaxHealth();
+            int currentHp = enemy.GetCurrentHealth();
+            int maxHp = enemy.GetMaxHealth();
+
+            if (enemyHealthText != null)
+            {
+                enemyHealthText.text = currentHp + " / " + maxHp;
+            }
+
+            if (enemyHealthBar != null)
+            {
+                enemyHealthBar.maxValue = maxHp;
+                enemyHealthBar.value = currentHp;
+            }
         }
     }
 

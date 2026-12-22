@@ -15,7 +15,6 @@ public class WeakPoint : MonoBehaviour, IPointerDownHandler
         if (enemy != null)
         {
             enemy.TakeCritDamage();
-            gameObject.SetActive(false);
         }
     }
 }
