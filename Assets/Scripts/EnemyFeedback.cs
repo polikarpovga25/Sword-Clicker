@@ -8,6 +8,8 @@ public class EnemyFeedback : MonoBehaviour
     public AudioSource audioSource;
     public AudioClip hitSound;
     public AudioClip deathSound;
+    public float normalHitPitch = 1.0f;
+    public float critHitPitch = 0.7f;
     public Color hitColor = Color.red;
     public float hitFlashDuration = 0.1f;
     public float punchDuration = 0.14f;
@@ -25,6 +27,9 @@ public class EnemyFeedback : MonoBehaviour
         enemyImage = GetComponent<Image>();
         rectTransform = GetComponent<RectTransform>();
 
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+
         if (enemyImage != null)
         {
             originalColor = enemyImage.color;
@@ -36,10 +41,11 @@ public class EnemyFeedback : MonoBehaviour
         }
     }
 
-    public void PlayHitEffect()
+    public void PlayHitEffect(bool isCrit = false)
     {
         if (audioSource != null && hitSound != null)
         {
+            audioSource.pitch = isCrit ? critHitPitch : normalHitPitch;
             audioSource.PlayOneShot(hitSound);
         }
 
@@ -54,6 +60,7 @@ public class EnemyFeedback : MonoBehaviour
     {
         if (audioSource != null && deathSound != null)
         {
+            audioSource.pitch = 1.0f;
             audioSource.PlayOneShot(deathSound);
         }
 

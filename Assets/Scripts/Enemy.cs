@@ -62,7 +62,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
         int dmg = GameData.Instance.SwordDamage;
         if (damagePopupManager != null) damagePopupManager.ShowDamage(dmg, false);
-        TakeDamage(dmg);
+        TakeDamage(dmg, false);
 
         if (!isDying && activeWeakPoint != null && !activeWeakPoint.activeSelf)
         {
@@ -70,7 +70,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
         }
     }
 
-    public void TakeDamage(int damage)
+    public void TakeDamage(int damage, bool isCrit = false)
     {
         if (isDying) return;
 
@@ -82,7 +82,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
         }
         else
         {
-            if (enemyFeedback != null) enemyFeedback.PlayHitEffect();
+            if (enemyFeedback != null) enemyFeedback.PlayHitEffect(isCrit);
         }
     }
 
@@ -95,7 +95,7 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
 
         int critDamage = Mathf.CeilToInt(GameData.Instance.SwordDamage * GameData.Instance.CritMultiplier);
         if (damagePopupManager != null) damagePopupManager.ShowDamage(critDamage, true);
-        TakeDamage(critDamage);
+        TakeDamage(critDamage, true);
 
         if (!isDying && currentHealth > 0)
         {
