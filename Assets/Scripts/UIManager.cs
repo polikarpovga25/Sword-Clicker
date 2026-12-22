@@ -9,7 +9,9 @@ public class UIManager : MonoBehaviour
     public TextMeshProUGUI damageText;
     public TextMeshProUGUI upgradeCostText;
     public TextMeshProUGUI enemyHealthText;
+    public TextMeshProUGUI experienceText;
     public Slider enemyHealthBar;
+    public Slider experienceBar;
     
     public Enemy enemy;
     public UpgradeManager upgradeManager;
@@ -25,9 +27,23 @@ public class UIManager : MonoBehaviour
         if (GameData.Instance != null)
         {
             goldText.text = "Золото: " + GameData.Instance.Gold;
-            levelText.text = "Уровень: " + GameData.Instance.PlayerLevel;
+            if (levelText != null) levelText.text = "Уровень: " + GameData.Instance.PlayerLevel;
             damageText.text = "Урон: " + GameData.Instance.SwordDamage;
             upgradeCostText.text = "Цена улучшения: " + GameData.Instance.UpgradeCost;
+
+            int currentExp = GameData.Instance.Experience;
+            int requiredExp = GameData.Instance.PlayerLevel * 10;
+
+            if (experienceText != null)
+            {
+                experienceText.text = "LVL: " + GameData.Instance.PlayerLevel + " (" + currentExp + "/" + requiredExp + ")";
+            }
+
+            if (experienceBar != null)
+            {
+                experienceBar.maxValue = requiredExp;
+                experienceBar.value = currentExp;
+            }
         }
 
         if (enemy != null)

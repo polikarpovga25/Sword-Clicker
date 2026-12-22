@@ -79,6 +79,11 @@ public class Enemy : MonoBehaviour, IPointerDownHandler
         }
     }
 
+    public void ReduceCooldown(float amount)
+    {
+        attackCooldown = Mathf.Max(0.1f, attackCooldown - amount);
+    }
+
     private void Die()
     {
         if (activeWeakPoint != null) activeWeakPoint.SetActive(false);
